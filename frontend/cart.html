@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body onload="loadCart()">
+
+<h2>Your Cart</h2>
+<div id="cart"></div>
+<h3 id="total"></h3>
+<button onclick="checkout()">Checkout</button>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function loadCart() {
+  let sum = 0;
+  cart.forEach(p => {
+    document.getElementById("cart").innerHTML += `
+      <p>${p.name} - ₹${p.price}</p>`;
+    sum += p.price;
+  });
+  document.getElementById("total").innerText = "Total: ₹" + sum;
+}
+
+async function checkout() {
+  const user = JSON.parse(localStorage.getItem("user"));
+  if (!user) return alert("Please login first");
+
+  await fetch("http://localhost:5000/api/orders", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      products: cart,
+      total: cart.reduce((a,b)=>a+b.price,0),
+      userId: user._id
+    })
+  });
+
+  localStorage.removeItem("cart");
+  alert("Order placed successfully");
+}
+</script>
+
+</body>
+</html>
